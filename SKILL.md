@@ -1,6 +1,7 @@
 ---
 name: npc-law-db
-description: Access and retrieve laws/regulations from China's National Laws and Regulations Database (flk.npc.gov.cn). Use when the user needs to search, browse, download, or extract Chinese legal documents including constitutional laws, statutes, administrative regulations, local regulations, judicial interpretations, and supervisory regulations. Covers searching by title/content, advanced filtering by category/issuing authority/effective status/date ranges, pagination, sorting, batch download, and single document download. Supports multi-environment browser automation (Kimi native, Claude Code via kimi-bridge, Codex).
+agent_created: true
+description: Access and retrieve laws/regulations from China's National Laws and Regulations Database (flk.npc.gov.cn). Use when the user needs to search, browse, download, or extract Chinese legal documents including constitutional laws, statutes, administrative regulations, local regulations, judicial interpretations, and supervisory regulations. Covers searching by title/content, advanced filtering by category/issuing authority/effective status/date ranges, pagination, sorting, batch download, and single document download. Supports multi-environment browser automation (WorkBuddy with Bash/WebFetch, Kimi native, Claude Code via kimi-bridge, Codex).
 ---
 
 # National Laws and Regulations Database (国家法律法规数据库)
@@ -11,23 +12,28 @@ Official database: `https://flk.npc.gov.cn`. Maintained by NPC Standing Committe
 
 This skill supports multiple agent environments. **Read the adapter for your environment first**:
 
-| Environment | Read This | Tool prerequisite |
-|-------------|-----------|-------------------|
+| Environment | Read This | Primary approach |
+|-------------|-----------|------------------|
+| **WorkBuddy** | `references/workbuddy_adapter.md` | Bash → Python scripts (API-first, managed Python runtime) |
 | **Kimi Agent (cloud)** | `references/kimi_bridge_adapter.md` | Native `mshtools-browser_*` tools |
 | **Claude Code (local)** | `references/kimi_bridge_adapter.md` | Invoke the `kimi-webbridge` skill first to obtain browser tools |
-| **Codex** | `references/codex_adapter.md` | `mcp__node_repl__js` (Node REPL) for browser control |
+| **Codex** | `references/codex_adapter.md` | `mcp__node_repl__js` (Node REPL) via Playwright API |
 
+> **WorkBuddy quick start:** Use Bash tool with the bundled Python scripts directly — WorkBuddy provides a managed Python runtime, no manual setup needed. Install dependencies via the managed venv, then run `scripts/download.py` for search/download operations. The API-first approach (Python scripts or WebFetch) is faster and more reliable than browser automation. For browser fallback, load one of the available browser skills (`browser-use`, `qqbrowser-skill`, or `stealth-browser`). See `references/workbuddy_adapter.md` for full details.
+>
 > **Claude Code quick start:** Before running any browser workflow, tell the user to run `/kimi-webbridge` (or invoke the `kimi-webbridge` skill). The browser tools (`browser_visit`, `browser_click`, etc.) referenced in this skill are provided by that bridge, not by Claude Code natively.
 >
 > **Codex quick start:** All browser operations use the Playwright API through the Node REPL (`mcp__node_repl__js`). Read `references/codex_adapter.md` for the complete bootstrap and API mapping. The adapter covers both Codex Desktop (in-app browser) and Codex Chrome plugin.
 
 ## Setup
 
-The bundled Python script needs `requests`. Install once:
+The bundled Python scripts need `requests`, `urllib3`, and `python-docx`. Install once:
 
 ```bash
 pip install -r requirements.txt
 ```
+
+> **WorkBuddy:** Use the managed Python runtime. See `references/workbuddy_adapter.md` for the exact pip command.
 
 ## Page Structure Overview
 
@@ -107,6 +113,10 @@ Use this only when the API fails or for tasks that require the UI (e.g., advance
 4. On /search results: click a title to open detail
 5. On /detail: click 下载 → 点击下载 to save file
 ```
+
+> **WorkBuddy:** For browser automation, load the `browser-use` skill (or `stealth-browser` if anti-detection is needed), then navigate to `https://flk.npc.gov.cn/index` and follow the workflow above. See `references/workbuddy_adapter.md` for full guidance.
+>
+> **Codex:** See `references/codex_adapter.md` for Playwright API equivalents of each step.
 
 ### Detail API (for metadata)
 
